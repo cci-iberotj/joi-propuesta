@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>JOI · Propuesta · Jornada de Orientación e Integración Universitaria</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* ───────── CONTROLES ─────────
+   VELOCIDAD: 1 = normal, 0.7 = más rápido, 1.4 = más lento.
+   Clic, R o barra espaciadora: repetir la animación.  F: pantalla completa. */
+:root{
+  --velocidad: 1;
+  --papel:#EDEAE5; --tinta:#231F20; --gris:#82786F; --gris-claro:#CFC8C1;
+  --rojo:#E00034; --azul:#62A0AD; --mesa:#E4DED6;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#1b1a19;overflow:hidden;cursor:pointer}
+body{font-family:Arial,sans-serif;color:var(--tinta)}
+
+/* Escenario fijo 1920×1080, se escala a la ventana */
+.esc{width:1920px;height:1080px;position:absolute;left:50%;top:50%;overflow:hidden;flex:none;
+  background:
+    radial-gradient(1200px 800px at 70% 35%, #F1ECE6 0%, transparent 70%),
+    radial-gradient(900px 700px at 10% 100%, #DCD5CC 0%, transparent 70%),
+    var(--mesa);
+  transform-origin:center;transform:translate(-50%,-50%)}
+.esc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .47 0 0 0 0 .44 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ── Cartel que se arma (coordenadas reales del PSD: 2551 × 3579) ── */
+.marco{position:absolute;left:110px;top:58px;width:684px;height:960px;
+  box-shadow:0 30px 60px -30px rgba(40,30,20,.35),0 2px 6px rgba(40,30,20,.08);
+  opacity:0;animation:aparece calc(.6s*var(--velocidad)) ease-out forwards}
+.cartel{position:absolute;left:0;top:0;width:2551px;height:3579px;background:var(--papel);
+  transform:scale(.26823);transform-origin:0 0;overflow:hidden}
+.p{position:absolute;display:block}
+.p img{display:block;width:100%;height:100%}
+
+.rayas{left:110px;top:85px;width:2332px;height:120px;transform-origin:left center;transform:scaleX(0);
+  animation:rayas calc(.9s*var(--velocidad)) cubic-bezier(.7,0,.2,1) calc(.3s*var(--velocidad)) forwards}
+.jo{left:150px;top:345px;width:825px;height:420px;opacity:0;transform:translateY(90px);
+  animation:sube calc(.9s*var(--velocidad)) cubic-bezier(.2,.8,.2,1) calc(.7s*var(--velocidad)) forwards}
+.i-caja{left:1030px;top:350px;width:88px;height:410px;overflow:hidden}
+.i-caja img{transform:translateY(-105%);
+  animation:cae calc(.75s*var(--velocidad)) cubic-bezier(.3,1.5,.5,1) calc(1.35s*var(--velocidad)) forwards}
+.nombre{left:1185px;top:365px;width:820px;height:380px;opacity:0;transform:translateX(-60px);
+  animation:entra calc(.8s*var(--velocidad)) cubic-bezier(.2,.8,.2,1) calc(1.7s*var(--velocidad)) forwards}
+.sello{left:2078px;top:408px;width:287px;height:287px;opacity:0;transform:scale(.3);
+  animation:pop calc(.6s*var(--velocidad)) cubic-bezier(.3,1.6,.5,1) calc(2s*var(--velocidad)) forwards}
+
+/* módulos con foto: se descubren y la foto se asienta */
+.mod{overflow:hidden;clip-path:inset(100% 0 0 0)}
+.mod img{transform:scale(1.18)}
+.mod.vis{animation:revela calc(1s*var(--velocidad)) cubic-bezier(.7,0,.2,1) forwards}
+.mod.vis img{animation:asienta calc(1.8s*var(--velocidad)) cubic-bezier(.2,.7,.2,1) forwards}
+.der{clip-path:inset(0 0 0 100%)}
+.der.vis{animation:revela-der calc(1s*var(--velocidad)) cubic-bezier(.7,0,.2,1) forwards}
+
+.titulo{opacity:0;transform:translateX(-80px);filter:drop-shadow(0 6px 22px rgba(0,0,0,.35))}
+.titulo.vis{animation:entra calc(.8s*var(--velocidad)) cubic-bezier(.2,.8,.2,1) forwards}
+
+.fecha{left:1573px;top:2383px;width:859px;height:797px;opacity:0;transform:translateY(120px)}
+.fecha.vis{animation:sube calc(.9s*var(--velocidad)) cubic-bezier(.2,.8,.2,1) forwards}
+.pie{left:110px;top:3265px;width:2332px;height:160px;opacity:0}
+.pie.vis{animation:aparece calc(.9s*var(--velocidad)) ease-out forwards}
+
+/* ── Hoja impresa ── */
+.mesa{position:absolute;left:850px;top:0;width:1040px;height:1080px;perspective:2200px}
+.sombra{position:absolute;left:150px;top:170px;width:560px;height:790px;border-radius:6px;
+  background:rgba(50,35,20,.55);filter:blur(28px);transform:rotate(-6deg) translate(30px,40px);opacity:0}
+.hoja2{position:absolute;left:105px;top:178px;width:560px;height:786px;background:#F6F3EE;
+  transform:rotate(-11deg);box-shadow:0 18px 40px -18px rgba(40,30,20,.45);opacity:0}
+.hoja{position:absolute;left:150px;top:130px;width:560px;height:786px;
+  background:#fff url(img/poster_mockup.jpg) center/cover no-repeat;
+  transform-origin:50% 60%;opacity:0;
+  transform:translate(380px,-260px) rotate(14deg) rotateX(10deg);
+  box-shadow:0 1px 1px rgba(0,0,0,.06),0 10px 20px -6px rgba(40,30,20,.28),0 40px 80px -30px rgba(40,30,20,.5)}
+.hoja::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 38%,rgba(0,0,0,0) 62%,rgba(40,25,10,.10) 100%),
+             linear-gradient(0deg,rgba(40,25,10,.06),rgba(0,0,0,0) 12%)}
+.hoja::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .52 0 0 0 0 .5 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mesa.vis .hoja{animation:posa calc(1.4s*var(--velocidad)) cubic-bezier(.2,.75,.25,1) forwards}
+.mesa.vis .sombra{animation:sombra calc(1.4s*var(--velocidad)) cubic-bezier(.2,.75,.25,1) forwards}
+.mesa.vis .hoja2{animation:aparece calc(.8s*var(--velocidad)) ease-out calc(.35s*var(--velocidad)) forwards}
+
+/* ── Ficha del sistema ── */
+.ficha{position:absolute;right:46px;top:88px;width:290px;text-align:left}
+.ficha>*{opacity:0;transform:translateY(16px)}
+.ficha.vis>*{animation:sube calc(.7s*var(--velocidad)) cubic-bezier(.2,.8,.2,1) forwards}
+.ficha.vis>*:nth-child(2){animation-delay:calc(.08s*var(--velocidad))}
+.ficha.vis>*:nth-child(3){animation-delay:calc(.16s*var(--velocidad))}
+.ficha.vis>*:nth-child(4){animation-delay:calc(.24s*var(--velocidad))}
+.ficha.vis>*:nth-child(5){animation-delay:calc(.32s*var(--velocidad))}
+.ficha.vis>*:nth-child(6){animation-delay:calc(.40s*var(--velocidad))}
+.ficha.vis>*:nth-child(7){animation-delay:calc(.48s*var(--velocidad))}
+.ficha.vis>*:nth-child(8){animation-delay:calc(.56s*var(--velocidad))}
+.ficha.vis>*:nth-child(9){animation-delay:calc(.64s*var(--velocidad))}
+.eti{font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gris)}
+.marca{font-size:64px;font-weight:800;line-height:.9;letter-spacing:-.03em;margin-top:14px}
+.marca i{font-style:normal;color:var(--rojo)}
+.desc{font-size:15px;line-height:1.45;color:#463F38;margin-top:12px}
+.sep{height:1px;background:rgba(35,31,32,.25);margin:26px 0 18px}
+.chip{display:flex;align-items:center;gap:14px;margin-top:11px}
+.chip b{width:46px;height:46px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.chip span{font-size:14px;line-height:1.25}
+.chip small{display:block;font-size:12px;letter-spacing:.08em;color:var(--gris)}
+.tipo{font-size:14px;line-height:1.5;color:#463F38}
+.tipo strong{font-size:26px;font-weight:800;display:block;color:var(--tinta);letter-spacing:-.01em}
+
+.firma{position:absolute;left:110px;bottom:24px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gris);opacity:0}
+.firma.vis{animation:aparece 1s ease-out forwards}
+
+@keyframes aparece{to{opacity:1}}
+@keyframes rayas{to{transform:scaleX(1)}}
+@keyframes sube{to{opacity:1;transform:none}}
+@keyframes entra{to{opacity:1;transform:none}}
+@keyframes cae{to{transform:none}}
+@keyframes pop{to{opacity:1;transform:none}}
+@keyframes revela{to{clip-path:inset(0 0 0 0)}}
+@keyframes revela-der{to{clip-path:inset(0 0 0 0)}}
+@keyframes asienta{to{transform:scale(1)}}
+@keyframes posa{0%{opacity:0}25%{opacity:1}100%{opacity:1;transform:rotate(-4deg)}}
+@keyframes sombra{0%{opacity:0;transform:rotate(14deg) translate(420px,-200px) scale(1.15)}100%{opacity:.55;transform:rotate(-4deg) translate(18px,26px)}}
+
+/* modo para recortar la ficha como imagen (publicar.py) */
+.texto,.texto body{background:transparent}.texto .esc{background:none}.texto .esc::after,.texto .marco,.texto .mesa{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<div class="esc" id="esc">
+
+  <div class="marco">
+    <div class="cartel">
+      <div class="p rayas"><img src="img/rayas.png" alt=""></div>
+      <div class="p jo"><img src="img/jo.png" alt="JO"></div>
+      <div class="p i-caja"><img src="img/i.png" alt="I"></div>
+      <div class="p nombre"><img src="img/nombre.png" alt="Jornada de Orientación e Integración Universitaria"></div>
+      <div class="p sello"><img src="img/sello.png" alt="2027"></div>
+
+      <div class="p mod" data-t="2.4" style="left:120px;top:915px;width:954px;height:1431px"><img src="img/f_talleres.jpg" alt=""></div>
+      <div class="p mod der" data-t="2.75" style="left:1111px;top:915px;width:1321px;height:881px"><img src="img/f_herramientas.jpg" alt=""></div>
+      <div class="p mod der" data-t="3.1" style="left:1111px;top:1833px;width:1321px;height:513px"><img src="img/f_integracion.jpg" alt=""></div>
+      <div class="p mod" data-t="3.45" style="left:120px;top:2383px;width:1416px;height:797px"><img src="img/f_charlas.jpg" alt=""></div>
+
+      <div class="p titulo" data-t="3.0" style="left:168px;top:2151px;width:750px;height:135px"><img src="img/t_NOEL_CARRAGHER_copia.png" alt="Talleres"></div>
+      <div class="p titulo" data-t="3.35" style="left:1153px;top:1523px;width:1065px;height:243px"><img src="img/t_NOEL_CARRAGHER.png" alt="Herramientas digitales"></div>
+      <div class="p titulo" data-t="3.7" style="left:1150px;top:2118px;width:719px;height:157px"><img src="img/t_NOEL_CARRAGHER_copia_2.png" alt="Actividades de integración"></div>
+      <div class="p titulo" data-t="4.05" style="left:828px;top:2977px;width:663px;height:121px"><img src="img/t_LUCY_IN_THE_SKY.png" alt="Charlas"></div>
+
+      <div class="p fecha" data-t="4.3"><img src="img/fecha.png" alt="7 y 8 de enero, 9:00 a. m. a 12:00 p. m."></div>
+      <div class="p pie" data-t="4.8"><img src="img/pie.png" alt="IBERO Tijuana · Nuevo ingreso Primavera 2027 · tijuana.ibero.mx"></div>
+    </div>
+  </div>
+
+  <div class="mesa" data-t="5.3">
+    <div class="sombra"></div>
+    <div class="hoja2"></div>
+    <div class="hoja"></div>
+  </div>
+
+  <div class="ficha" data-t="6.2" style="left:1584px;top:88px;right:auto;width:290px"><img src="img/ficha.png" alt="Propuesta · Sistema gráfico JOI: tinta #231F20, rojo IBERO #E00034, azul #62A0AD, gris cálido #82786F; tipografía Reflow Sans" style="width:100%;display:block"></div>
+
+  <div class="firma" data-t="6.6" style="left:111px;top:1040px;bottom:auto;width:537px"><img src="img/firma.png" alt="Propuesta · IBERO Tijuana · Comunicación · Diciembre 2026" style="width:100%;display:block"></div>
+</div>
+
+<script>
+const esc = document.getElementById('esc');
+function ajusta(){ const s = Math.min(innerWidth/1920, innerHeight/1080); esc.style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', ajusta); ajusta();
+
+if (location.search.includes('texto')) document.documentElement.classList.add('texto');
+if (location.search.includes('final')) document.documentElement.style.setProperty('--velocidad','0.001');
+const vel = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--velocidad')) || 1;
+let relojes = [];
+function corre(){
+  relojes.forEach(clearTimeout); relojes = [];
+  // reinicia todas las animaciones CSS
+  esc.querySelectorAll('.vis').forEach(e => e.classList.remove('vis'));
+  esc.querySelectorAll('*').forEach(e => { e.style.animation = 'none'; e.offsetHeight; e.style.animation = ''; });
+  esc.querySelectorAll('[data-t]').forEach(e => {
+    relojes.push(setTimeout(() => e.classList.add('vis'), parseFloat(e.dataset.t) * 1000 * vel()));
+  });
+}
+addEventListener('click', corre);
+addEventListener('keydown', e => {
+  if (e.key === 'r' || e.key === 'R' || e.key === ' ') { e.preventDefault(); corre(); }
+  if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+document.fonts.ready.then(corre);
+</script>
+</body>
+</html>
